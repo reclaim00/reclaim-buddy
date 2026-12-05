@@ -740,6 +740,24 @@ var ART_REFLECTIONS = {
     "You do not have to choose one simple story about a complicated day. What felt hard, and was there anything that helped, even briefly?"
   ]
 };
+// Short original reflections used by the journal. Keeping this pool in the app
+// avoids a missing-data error and keeps journal reflections free of celebrity
+// and pop-culture quotations.
+var MOTIVATION_POOL = [
+  {m:'sad',q:'You do not have to solve the whole day at once. Focus on the next kind, manageable step.',p:'Re.Claim',c:'Recovery',t:'Small steps can make a difficult moment feel more workable.'},
+  {m:'sad',q:'A hard feeling deserves care, not criticism. What would help you feel a little safer right now?',p:'Re.Claim',c:'Recovery',t:'Naming a need can make it easier to ask for support.'},
+  {m:'angry',q:'Pause long enough to choose a response that protects what matters to you.',p:'Re.Claim',c:'Recovery',t:'A short pause creates room between a strong feeling and an action.'},
+  {m:'angry',q:'Your anger may be telling you something matters. You can listen before deciding what to do.',p:'Re.Claim',c:'Recovery',t:'Curiosity can help identify the need or boundary underneath anger.'},
+  {m:'anxious',q:'You only need to handle the next step, not every possible outcome.',p:'Re.Claim',c:'Recovery',t:'Bring attention back to one action within your control.'},
+  {m:'anxious',q:'Notice what you know, what you are guessing, and what support you can reach for.',p:'Re.Claim',c:'Recovery',t:'Separating facts from fears may help make the moment clearer.'},
+  {m:'happy',q:'Let yourself notice what is going well. A good moment can simply be a good moment.',p:'Re.Claim',c:'Recovery',t:'Remembering what supports wellbeing can help you make room for it again.'},
+  {m:'grateful',q:'You can appreciate what is here and still make space for what is hard.',p:'Re.Claim',c:'Recovery',t:'Gratitude and difficult feelings can exist together.'},
+  {m:'reflective',q:'You are allowed to learn at your own pace. One honest observation is enough for today.',p:'Re.Claim',c:'Recovery',t:'Reflection is useful without needing a perfect answer.'},
+  {m:'hopeful',q:'A small next step still counts, even when the whole path is unclear.',p:'Re.Claim',c:'Recovery',t:'Progress can begin with one action that feels possible.'},
+  {m:'mixed',q:'More than one feeling can be true. You can make room for each without acting on all of them.',p:'Re.Claim',c:'Recovery',t:'Naming mixed feelings can help you respond to them with care.'},
+  {m:'hopeful',q:'Your next choice can reflect what you want for yourself, one moment at a time.',p:'Re.Claim',c:'Recovery',t:'Recovery is built through choices that support your values.'}
+];
+
 var DAILY_SPARKS = [
   {type:'quote', q:'"Your sobriety is not a punishment. It\'s a gift you give yourself every single day."', p:'Unknown', c:'Recovery'},
   {type:'challenge', text:'Challenge: Write down 3 things you\'re grateful for right now. Don\'t think  just write.', c:'Challenge'},
@@ -937,8 +955,8 @@ function dailyQuote() {
 }
 
 function getMotivation(mood) {
-  var pool = MOTIVATION_POOL.filter(function(m){ return m.m === mood && m.c !== 'Pop Culture'; });
-  if (!pool.length) pool = MOTIVATION_POOL.filter(function(m){ return m.c !== 'Pop Culture'; });
+  var pool = MOTIVATION_POOL.filter(function(m){ return m.m === mood && !/pop\s*culture|celebrity|entertainment/i.test(String(m.c || '')); });
+  if (!pool.length) pool = MOTIVATION_POOL.filter(function(m){ return !/pop\s*culture|celebrity|entertainment/i.test(String(m.c || '')); });
   return pool[Math.floor(Math.random() * pool.length)];
 }
 

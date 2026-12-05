@@ -488,6 +488,30 @@ h += '<button class="btn btn-primary" onclick="showOnboarding()" style="width:10
     return h;
 }
 
+function homeTodaySummaryHTML() {
+  var today = new Date().toDateString();
+  var moodLogged = (D.moods || []).some(function(m) { return m && m.date === today; });
+  var journalLogged = (D.journal || []).some(function(entry) {
+    if (!entry || !entry.date) return false;
+    var date = new Date(entry.date);
+    return !isNaN(date.getTime()) && date.toDateString() === today;
+  });
+  var habits = D.habits || [];
+  var habitsDone = habits.filter(function(habit) { return habit && Array.isArray(habit.logs) && habit.logs.indexOf(today) !== -1; }).length;
+  var next = !moodLogged ? {label:'Check in with yourself', action:"goTo('reflect')", button:'Check in'} :
+    !journalLogged ? {label:'Write a few lines in your journal', action:"goTo('reflect')", button:'Open journal'} :
+    (habits.length && habitsDone < habits.length) ? {label:'Continue your recovery habits', action:"goTo('track')", button:'View habits'} :
+    {label:'Take a look at your recovery calendar', action:"goTo('calendar')", button:'Open calendar'};
+  var h = '<section class="card home-today" aria-label="Today at a glance">';
+  h += '<div class="home-today-heading"><div><span class="home-eyebrow">' + t('TODAY') + '</span><h3>' + t('A steady day, one step at a time') + '</h3></div><span class="home-today-date">' + safe(new Date().toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'})) + '</span></div>';
+  h += '<div class="home-today-grid" role="list">';
+  h += '<div class="home-today-item ' + (moodLogged ? 'is-done' : '') + '" role="listitem"><span class="home-today-check" aria-hidden="true">' + (moodLogged ? '&#10003;' : '&#8226;') + '</span><span><strong>' + t('Mood check-in') + '</strong><small>' + t(moodLogged ? 'Done for today' : 'Not logged yet') + '</small></span></div>';
+  h += '<div class="home-today-item ' + (journalLogged ? 'is-done' : '') + '" role="listitem"><span class="home-today-check" aria-hidden="true">' + (journalLogged ? '&#10003;' : '&#8226;') + '</span><span><strong>' + t('Journal') + '</strong><small>' + t(journalLogged ? 'Entry saved today' : 'A few words can help') + '</small></span></div>';
+  h += '<div class="home-today-item ' + (habits.length && habitsDone === habits.length ? 'is-done' : '') + '" role="listitem"><span class="home-today-check" aria-hidden="true">' + (habits.length && habitsDone === habits.length ? '&#10003;' : '&#8226;') + '</span><span><strong>' + t('Habits') + '</strong><small>' + (habits.length ? habitsDone + ' / ' + habits.length + ' ' + t('completed') : t('No habits added yet')) + '</small></span></div>';
+  h += '</div><div class="home-today-next"><span><strong>' + t('Your next step') + '</strong><small>' + t(next.label) + '</small></span><button type="button" class="btn btn-primary btn-sm" onclick="' + next.action + '">' + t(next.button) + '</button></div></section>';
+  return h;
+}
+
   // === ACTIVE HOME PAGE ===
 
   // 0. Journey date banner (top of home page)
@@ -654,6 +678,7 @@ function homeHTML() {
   h += missionHTML();
 
   h += homeContinuityHTML();
+  h += homeTodaySummaryHTML();
   h += homeActionsHTML();
 
   // Crisis widget � always visible on home
@@ -688,6 +713,8 @@ function homeActionsHTML() {
     {id:'checkin',html:'<span aria-hidden="true">&#10024;</span><strong>Check in</strong><small>Log how today feels</small>',click:"goTo('reflect')"},
     {id:'support',html:'<span aria-hidden="true">&#127807;</span><strong>Find support</strong><small>Open your coping tools</small>',click:"goTo('coping')"},
     {id:'partner',html:'<span aria-hidden="true">&#129309;</span><strong>Partner</strong><small>'+ (D.buddy && D.buddy.name ? 'Connect with ' + safe(D.buddy.name) : 'Find someone you trust') + '</small>',click:"goTo('buddy')"},
+    {id:'journal',html:'<span aria-hidden="true">&#128221;</span><strong>Journal</strong><small>Write or review an entry</small>',click:"goTo('reflect')"},
+    {id:'calendar',html:'<span aria-hidden="true">&#128197;</span><strong>Calendar</strong><small>See this month’s progress</small>',click:"goTo('calendar')"},
     {id:'share',html:'<span aria-hidden="true">&#128200;</span><strong>Share progress</strong><small>Choose what you share</small>',click:'showShareCard()'}
   ];
   var prefs = D._homeActions || {};
@@ -699,7 +726,7 @@ function homeActionsHTML() {
 
 function showHomePreferences() {
   if (!D._homeActions) D._homeActions = {};
-  var items = [['checkin','Daily check-in'],['support','Coping tools'],['partner','Partner'],['share','Share progress']];
+  var items = [['checkin','Daily check-in'],['support','Coping tools'],['partner','Partner'],['journal','Journal'],['calendar','Calendar'],['share','Share progress']];
   var overlay = document.createElement('div'); overlay.className = 'overlay'; overlay.setAttribute('role','dialog'); overlay.setAttribute('aria-modal','true');
   var h = '<div class="overlay-content"><h3>Personalize Home</h3><p style="font-size:13px;color:var(--muted)">Choose which shortcuts appear. SOS and urgent support stay available.</p>';
   items.forEach(function(item){ h += '<label style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)"><input type="checkbox" data-home-action="'+item[0]+'" '+(D._homeActions[item[0]] !== false?'checked':'')+' style="width:auto">'+item[1]+'</label>'; });
