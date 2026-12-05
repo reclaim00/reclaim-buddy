@@ -1604,7 +1604,7 @@ function showJournalLetter(idx) {
   document.body.appendChild(overlay);
 
   D.reflectionCount = (D.reflectionCount || 0) + 1;
-  if (dayCount === 30 || dayCount === 60 || dayCount === 90 || dayCount === 180 || dayCount === 365 || (dayCount > 365 && dayCount % 365 === 0)) setTimeout(confetti, 300);
+  if (typeof confetti === 'function' && (dayCount === 30 || dayCount === 60 || dayCount === 90 || dayCount === 180 || dayCount === 365 || (dayCount > 365 && dayCount % 365 === 0))) setTimeout(confetti, 300);
   } catch(e) { alert('Could not show journal: ' + e.message); }
 }
 
@@ -1783,7 +1783,7 @@ function showReflection(idx) {
   }, 4000);
 
   D.reflectionCount = (D.reflectionCount || 0) + 1;
-  if (dayCount === 30 || dayCount === 60 || dayCount === 90 || dayCount === 180 || dayCount === 365 || (dayCount > 365 && dayCount % 365 === 0)) setTimeout(confetti, 300);
+  if (typeof confetti === 'function' && (dayCount === 30 || dayCount === 60 || dayCount === 90 || dayCount === 180 || dayCount === 365 || (dayCount > 365 && dayCount % 365 === 0))) setTimeout(confetti, 300);
   } catch(e) { alert('Could not generate reflection: ' + e.message); }
 }
 
