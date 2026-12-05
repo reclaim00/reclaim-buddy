@@ -992,6 +992,19 @@ var TOPIC_SUGGESTIONS = {
   general: ['Try putting on a song that matches your mood and letting yourself feel it for 3 minutes.', 'Write one thing you\'re grateful for  even if it feels small.', 'Take 5 slow, deep breaths. In through your nose, out through your mouth.']
 };
 
+// Actionable, original suggestions for journal reflections. Keep this separate
+// from the reflection text so entries without a detected topic still render.
+var ART_SUGGESTIONS = {
+  sad: ['Reach out to someone you trust, even with a short message.', 'Choose one small comfort for the next hour, such as water, food, rest, or fresh air.', 'Write down one thing that would make today feel a little safer or gentler.'],
+  angry: ['Pause before responding and give your body a safe way to release tension.', 'Write what boundary or need may be underneath the anger.', 'Step away briefly, then choose one response that protects what matters to you.'],
+  anxious: ['Try naming five things you see, four you feel, and three you hear.', 'Write down what is within your control and choose one small next step.', 'Take a few slow breaths, making each exhale a little longer than the inhale.'],
+  happy: ['Write down what helped make this moment feel good so you can remember it.', 'Share your good news with someone supportive.', 'Notice one way you can make room for more moments like this.'],
+  grateful: ['Write down one specific thing you appreciate today.', 'Tell someone what you value about them.', 'Make a note of this moment to revisit on a harder day.'],
+  reflective: ['Choose one thing you learned today and one small intention for tomorrow.', 'Notice a pattern in your recent entries without judging yourself.', 'Pick one manageable action that supports what matters to you.'],
+  hopeful: ['Turn one hope into a small, concrete step you can take soon.', 'Share your hope with someone you trust.', 'Write a note to your future self about what feels possible today.'],
+  mixed: ['Name each feeling separately and ask what each one needs.', 'Take a short pause before making a decision while feelings are intense.', 'Choose one supportive action that does not require you to solve everything.']
+};
+
 function buildPersonalReflection(entry, mood, entries, idx) {
   var txt = getEntryText(entry);
   var topics = extractTopics(txt);
