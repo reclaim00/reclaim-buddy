@@ -488,30 +488,6 @@ h += '<button class="btn btn-primary" onclick="showOnboarding()" style="width:10
     return h;
 }
 
-function homeTodaySummaryHTML() {
-  var today = new Date().toDateString();
-  var moodLogged = (D.moods || []).some(function(m) { return m && m.date === today; });
-  var journalLogged = (D.journal || []).some(function(entry) {
-    if (!entry || !entry.date) return false;
-    var date = new Date(entry.date);
-    return !isNaN(date.getTime()) && date.toDateString() === today;
-  });
-  var habits = D.habits || [];
-  var habitsDone = habits.filter(function(habit) { return habit && Array.isArray(habit.logs) && habit.logs.indexOf(today) !== -1; }).length;
-  var next = !moodLogged ? {label:'Check in with yourself', action:"goTo('reflect')", button:'Check in'} :
-    !journalLogged ? {label:'Write a few lines in your journal', action:"goTo('reflect')", button:'Open journal'} :
-    (habits.length && habitsDone < habits.length) ? {label:'Continue your recovery habits', action:"goTo('track')", button:'View habits'} :
-    {label:'Take a look at your recovery calendar', action:"goTo('calendar')", button:'Open calendar'};
-  var h = '<section class="card home-today" aria-label="Today at a glance">';
-  h += '<div class="home-today-heading"><div><span class="home-eyebrow">' + t('TODAY') + '</span><h3>' + t('A steady day, one step at a time') + '</h3></div><span class="home-today-date">' + safe(new Date().toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'})) + '</span></div>';
-  h += '<div class="home-today-grid" role="list">';
-  h += '<div class="home-today-item ' + (moodLogged ? 'is-done' : '') + '" role="listitem"><span class="home-today-check" aria-hidden="true">' + (moodLogged ? '&#10003;' : '&#8226;') + '</span><span><strong>' + t('Mood check-in') + '</strong><small>' + t(moodLogged ? 'Done for today' : 'Not logged yet') + '</small></span></div>';
-  h += '<div class="home-today-item ' + (journalLogged ? 'is-done' : '') + '" role="listitem"><span class="home-today-check" aria-hidden="true">' + (journalLogged ? '&#10003;' : '&#8226;') + '</span><span><strong>' + t('Journal') + '</strong><small>' + t(journalLogged ? 'Entry saved today' : 'A few words can help') + '</small></span></div>';
-  h += '<div class="home-today-item ' + (habits.length && habitsDone === habits.length ? 'is-done' : '') + '" role="listitem"><span class="home-today-check" aria-hidden="true">' + (habits.length && habitsDone === habits.length ? '&#10003;' : '&#8226;') + '</span><span><strong>' + t('Habits') + '</strong><small>' + (habits.length ? habitsDone + ' / ' + habits.length + ' ' + t('completed') : t('No habits added yet')) + '</small></span></div>';
-  h += '</div><div class="home-today-next"><span><strong>' + t('Your next step') + '</strong><small>' + t(next.label) + '</small></span><button type="button" class="btn btn-primary btn-sm" onclick="' + next.action + '">' + t(next.button) + '</button></div></section>';
-  return h;
-}
-
   // === ACTIVE HOME PAGE ===
 
   // 0. Journey date banner (top of home page)
@@ -537,6 +513,30 @@ function homeTodaySummaryHTML() {
 
   // 4. (quick actions removed — cleaner home)
 
+  return h;
+}
+
+function homeTodaySummaryHTML() {
+  var today = new Date().toDateString();
+  var moodLogged = (D.moods || []).some(function(m) { return m && m.date === today; });
+  var journalLogged = (D.journal || []).some(function(entry) {
+    if (!entry || !entry.date) return false;
+    var date = new Date(entry.date);
+    return !isNaN(date.getTime()) && date.toDateString() === today;
+  });
+  var habits = D.habits || [];
+  var habitsDone = habits.filter(function(habit) { return habit && Array.isArray(habit.logs) && habit.logs.indexOf(today) !== -1; }).length;
+  var next = !moodLogged ? {label:'Check in with yourself', action:"goTo('reflect')", button:'Check in'} :
+    !journalLogged ? {label:'Write a few lines in your journal', action:"goTo('reflect')", button:'Open journal'} :
+    (habits.length && habitsDone < habits.length) ? {label:'Continue your recovery habits', action:"goTo('track')", button:'View habits'} :
+    {label:'Take a look at your recovery calendar', action:"goTo('calendar')", button:'Open calendar'};
+  var h = '<section class="card home-today" aria-label="Today at a glance">';
+  h += '<div class="home-today-heading"><div><span class="home-eyebrow">' + t('TODAY') + '</span><h3>' + t('A steady day, one step at a time') + '</h3></div><span class="home-today-date">' + safe(new Date().toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'})) + '</span></div>';
+  h += '<div class="home-today-grid" role="list">';
+  h += '<div class="home-today-item ' + (moodLogged ? 'is-done' : '') + '" role="listitem"><span class="home-today-check" aria-hidden="true">' + (moodLogged ? '&#10003;' : '&#8226;') + '</span><span><strong>' + t('Mood check-in') + '</strong><small>' + t(moodLogged ? 'Done for today' : 'Not logged yet') + '</small></span></div>';
+  h += '<div class="home-today-item ' + (journalLogged ? 'is-done' : '') + '" role="listitem"><span class="home-today-check" aria-hidden="true">' + (journalLogged ? '&#10003;' : '&#8226;') + '</span><span><strong>' + t('Journal') + '</strong><small>' + t(journalLogged ? 'Entry saved today' : 'A few words can help') + '</small></span></div>';
+  h += '<div class="home-today-item ' + (habits.length && habitsDone === habits.length ? 'is-done' : '') + '" role="listitem"><span class="home-today-check" aria-hidden="true">' + (habits.length && habitsDone === habits.length ? '&#10003;' : '&#8226;') + '</span><span><strong>' + t('Habits') + '</strong><small>' + (habits.length ? habitsDone + ' / ' + habits.length + ' ' + t('completed') : t('No habits added yet')) + '</small></span></div>';
+  h += '</div><div class="home-today-next"><span><strong>' + t('Your next step') + '</strong><small>' + t(next.label) + '</small></span><button type="button" class="btn btn-primary btn-sm" onclick="' + next.action + '">' + t(next.button) + '</button></div></section>';
   return h;
 }
 
