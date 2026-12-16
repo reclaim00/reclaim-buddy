@@ -1766,11 +1766,17 @@ function render() {
   }
   var curPg = pg;
   var pageChanged = pg !== _lastRenderedPg;
+  var motionGroup = {home:0,reflect:1,journal:1,care:2,coping:2,assessment:2,relapseplan:2,relapserescue:2,track:3,calendar:3,reports:3,insights:3,more:4,profile:4,buddy:4,reminders:4,meetings:4,accountability:4,timecapsule:4,achievements:4,mywhy:4,seer:4};
+  var previousGroup = motionGroup[_lastRenderedPg];
+  var currentGroup = motionGroup[curPg];
+  var pageMotion = !pageChanged || previousGroup === undefined || currentGroup === undefined || previousGroup === currentGroup ? 'forward' : (currentGroup > previousGroup ? 'forward' : 'back');
   function doRender() {
     if (pg !== curPg) return;
     window.scrollTo(0, 0);
     app.classList.toggle('suppress-anim', !pageChanged);
     _lastRenderedPg = curPg;
+    app.setAttribute('data-page-motion', pageMotion);
+    app.setAttribute('data-current-page', curPg);
     app.innerHTML = _pageCache[curPg];
     var announcer = document.getElementById('page-announcer');
     var heading = app.querySelector('h1,h2,.page-title');

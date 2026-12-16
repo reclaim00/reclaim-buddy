@@ -651,7 +651,7 @@ function missionHTML() {
   if (week >= 6) { stageIcon = '\uD83C\uDF43'; stageText = t('Your world is lush. Keep the streak alive.'); }
   else if (week >= 4) { stageIcon = '\uD83C\uDF38'; stageText = t('Your world is blooming.'); }
   else if (week >= 3) { stageIcon = '\uD83C\uDF31'; stageText = t('Seeds are sprouting in your world.'); }
-  var h = '<div class="card" id="mission-card" style="border-left:3px solid var(--accent);background:linear-gradient(135deg,rgba(16,185,129,.08),var(--card))"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="section-h" style="margin:0">\uD83D\uDDD3 ' + t('Today\'s Mission') + '</span><span class="btn btn-sm" style="width:auto;font-size:11px;padding:3px 10px;background:rgba(16,185,129,.12);color:var(--accent);border:1px solid var(--accent)">' + streak + ' ' + t('day streak') + ' \uD83D\uDD25</span></div>';
+  var h = '<section class="card home-mission" id="mission-card"><div class="home-mission-head"><span class="section-h">\uD83D\uDDD3 ' + t('Today\'s Mission') + '</span><span class="home-mission-streak">' + streak + ' ' + t('day streak') + ' \uD83D\uDD25</span></div>';
   h += '<div style="font-size:13px;font-weight:600;line-height:1.55;margin-bottom:8px;padding:9px;border-radius:8px;border:1px dashed var(--accent);background:rgba(16,185,129,.05)">\uD83C\uDF1F ' + safe(m.label) + '</div>';
   if (m.done) {
     h += '<div style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:rgba(16,185,129,.14);margin-bottom:6px"><span style="font-size:18px">\u2705</span><div style="font-size:12px;font-weight:600;color:var(--accent)">' + t('Completed today') + ' \u2014 ' + t('your reflection is saved in your journal.') + '</div></div>';
