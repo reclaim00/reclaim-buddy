@@ -1,4 +1,4 @@
-var CACHE = 'reclaim-20261215a';
+var CACHE = 'reclaim-20261216a';
 var BASE = self.registration.scope;
 function baseUrl(p) { return new URL(p, BASE).href; }
 var FIREBASE_ASSETS = [

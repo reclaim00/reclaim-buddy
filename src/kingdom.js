@@ -92,12 +92,12 @@ function kingdomPopulation(days) {
 }
 function getKingdomWeather() {
   var days=soberDays();var streak=calcJournalStreak();var hour=new Date().getHours();var isNight=hour<6||hour>=20;
-  var today=new Date().toDateString();var cravedToday=D.cravings&&D.cravings.some(function(c){var d=c.date||(c.timestamp?new Date(c.timestamp).toDateString():'');return d===today});
-  var relapsedToday=D.relapseHistory&&D.relapseHistory.length>0&&D.relapseHistory[D.relapseHistory.length-1].date===today;
   var isMilestone=days>0&&(days%30===0||days%90===0||days%365===0);
-  if(relapsedToday)return'storm';if(isMilestone&&days>=30)return'rainbow';
+  // The world should feel safe on hard days. Weather reflects time and care,
+  // never cravings or relapse history.
+  if(isMilestone&&days>=30)return'rainbow';
   if(isNight&&days>=100)return'aurora';if(streak>=30)return'clear';
-  if(streak>=7||missionWeekCount()>=5)return'clear';if(cravedToday&&streak<3)return'rain';
+  if(streak>=7||missionWeekCount()>=5)return'clear';
   if(streak>=3||missionWeekCount()>=3)return'cloudy';if(days>=1)return'fog';return'mist';
 }
 function formR(days) {
@@ -636,9 +636,49 @@ function missionWeekCount() {
   }
   return n;
 }
+function careGrowthData() {
+  var days = Object.create(null);
+  function add(value, kind, amount) {
+    if (!value) return;
+    var date = new Date(value);
+    if (isNaN(date.getTime())) return;
+    var key = date.toDateString();
+    if (!days[key]) days[key] = Object.create(null);
+    if (!days[key][kind]) days[key][kind] = amount;
+  }
+  (D.moods || []).forEach(function(item){ if(item) add(item.date || item.timestamp, 'mood', 1); });
+  (D.journal || []).forEach(function(item){ if(item) add(item.date || item.createdAt, 'journal', 1); });
+  (D.missionLog || []).forEach(function(item){ if(item && item.done) add(item.date || item.doneAt, 'mission', 2); });
+  (D.habits || []).forEach(function(habit){ (habit && habit.logs || []).forEach(function(value){ add(value, 'habit', 1); }); });
+  var points = 0;
+  Object.keys(days).forEach(function(key){ Object.keys(days[key]).forEach(function(kind){ points += days[key][kind]; }); });
+  var levels = [
+    { points: 0, name: 'Seedling', symbol: '\uD83C\uDF31' },
+    { points: 12, name: 'Rooted', symbol: '\uD83C\uDF3F' },
+    { points: 30, name: 'Growing', symbol: '\uD83C\uDF3C' },
+    { points: 60, name: 'Blooming', symbol: '\uD83C\uDF3C' },
+    { points: 100, name: 'Canopy', symbol: '\uD83C\uDF33' }
+  ];
+  var level = 0;
+  for (var i = 1; i < levels.length; i++) if (points >= levels[i].points) level = i;
+  var current = levels[level], next = levels[Math.min(level + 1, levels.length - 1)];
+  var start = new Date(); start.setHours(0,0,0,0); start.setDate(start.getDate() - 6);
+  var weekDays = 0;
+  for (var d = 0; d < 7; d++) { var check = new Date(start); check.setDate(start.getDate() + d); if (days[check.toDateString()]) weekDays++; }
+  return { points: points, level: current, next: next, progress: level === levels.length - 1 ? 1 : Math.max(0, Math.min(1, (points - current.points) / (next.points - current.points))), weekDays: weekDays };
+}
+function careGrowthHTML() {
+  var growth = careGrowthData();
+  var pct = Math.round(growth.progress * 100);
+  var h = '<section class="card home-growth" aria-label="Your growth progress">';
+  h += '<div class="home-growth-top"><span class="home-growth-mark" aria-hidden="true">' + growth.level.symbol + '</span><div class="home-growth-copy"><span class="home-eyebrow">' + t('YOUR GROWTH') + '</span><h3>' + t(growth.level.name) + '</h3><small>' + growth.points + ' ' + t('growth points') + '</small></div><span class="home-growth-week"><strong>' + growth.weekDays + '/7</strong><small>' + t('care days this week') + '</small></span></div>';
+  h += '<div class="home-growth-track" role="progressbar" aria-label="Progress to next growth stage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span style="width:' + pct + '%"></span></div>';
+  h += '<div class="home-growth-foot"><span>' + t('Small actions add up.') + '</span><span>' + (growth.level === growth.next ? t('Your garden is flourishing') : (growth.next.points - growth.points) + ' ' + t('to') + ' ' + t(growth.next.name)) + '</span></div>';
+  h += '</section>';
+  return h;
+}
 function missionHTML() {
   var m = getDailyMission();
-  var streak = missionStreak();
   var week = missionWeekCount();
   var dots = '';
   for (var i = 6; i >= 0; i--) {
@@ -648,10 +688,10 @@ function missionHTML() {
     dots += '<span style="width:13px;height:13px;border-radius:7px;background:' + (hit ? 'var(--accent)' : 'var(--border)') + ';display:inline-block"></span>';
   }
   var stageIcon = '\uD83D\uDCA7', stageText = t('Complete missions to feed your world.');
-  if (week >= 6) { stageIcon = '\uD83C\uDF43'; stageText = t('Your world is lush. Keep the streak alive.'); }
+  if (week >= 6) { stageIcon = '\uD83C\uDF43'; stageText = t('Your world is lush. Keep returning when it helps.'); }
   else if (week >= 4) { stageIcon = '\uD83C\uDF38'; stageText = t('Your world is blooming.'); }
   else if (week >= 3) { stageIcon = '\uD83C\uDF31'; stageText = t('Seeds are sprouting in your world.'); }
-  var h = '<section class="card home-mission" id="mission-card"><div class="home-mission-head"><span class="section-h">\uD83D\uDDD3 ' + t('Today\'s Mission') + '</span><span class="home-mission-streak">' + streak + ' ' + t('day streak') + ' \uD83D\uDD25</span></div>';
+  var h = '<section class="card home-mission" id="mission-card"><div class="home-mission-head"><span class="section-h">\uD83D\uDDD3 ' + t('Today\'s Mission') + '</span><span class="home-mission-streak">' + week + '/7 ' + t('this week') + ' \uD83C\uDF31</span></div>';
   h += '<div style="font-size:13px;font-weight:600;line-height:1.55;margin-bottom:8px;padding:9px;border-radius:8px;border:1px dashed var(--accent);background:rgba(16,185,129,.05)">\uD83C\uDF1F ' + safe(m.label) + '</div>';
   if (m.done) {
     h += '<div style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:rgba(16,185,129,.14);margin-bottom:6px"><span style="font-size:18px">\u2705</span><div style="font-size:12px;font-weight:600;color:var(--accent)">' + t('Completed today') + ' \u2014 ' + t('your reflection is saved in your journal.') + '</div></div>';
@@ -663,7 +703,7 @@ function missionHTML() {
     h += '<textarea id="mission-entry" placeholder="' + t('Write a short reflection in response to the prompt...') + '" style="min-height:64px;margin-bottom:6px"></textarea>';
     h += '<button class="btn btn-primary" onclick="saveMissionReflection()" style="width:100%">\u2713 ' + t('Submit Reflection & Complete') + '</button>';
   }
-  h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px"><div style="display:flex;gap:4px;align-items:center">' + dots + '</div><div style="text-align:right"><div style="font-size:10px;color:var(--muted)">' + week + '/7 ' + t('this week') + '</div><div style="font-size:10px;color:var(--muted)">' + stageIcon + ' ' + safe(stageText) + '</div></div></div>';
+  h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px"><div style="display:flex;gap:4px;align-items:center" aria-label="Mission activity over the last seven days">' + dots + '</div><div style="text-align:right"><div style="font-size:10px;color:var(--muted)">' + stageIcon + ' ' + safe(stageText) + '</div></div></div>';
   h += '</div>';
   return h;
 }
@@ -679,6 +719,7 @@ function homeHTML() {
 
   h += homeContinuityHTML();
   h += homeTodaySummaryHTML();
+  h += careGrowthHTML();
   h += homeActionsHTML();
 
   // Crisis widget � always visible on home

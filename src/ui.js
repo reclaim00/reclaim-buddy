@@ -1770,6 +1770,8 @@ function render() {
   var previousGroup = motionGroup[_lastRenderedPg];
   var currentGroup = motionGroup[curPg];
   var pageMotion = !pageChanged || previousGroup === undefined || currentGroup === undefined || previousGroup === currentGroup ? 'forward' : (currentGroup > previousGroup ? 'forward' : 'back');
+  var pageFamilyMap = {home:'atlas',reflect:'journal',journal:'journal',care:'wellness',coping:'wellness',assessment:'wellness',relapseplan:'wellness',relapserescue:'wellness',track:'history',calendar:'history',reports:'history',insights:'history',more:'tools',profile:'tools',buddy:'tools',reminders:'tools',meetings:'tools',accountability:'tools',timecapsule:'tools',achievements:'tools',mywhy:'tools',seer:'tools'};
+  var pageFamily = pageFamilyMap[curPg] || 'atlas';
   function doRender() {
     if (pg !== curPg) return;
     window.scrollTo(0, 0);
@@ -1777,6 +1779,7 @@ function render() {
     _lastRenderedPg = curPg;
     app.setAttribute('data-page-motion', pageMotion);
     app.setAttribute('data-current-page', curPg);
+    app.setAttribute('data-page-family', pageFamily);
     app.innerHTML = _pageCache[curPg];
     var announcer = document.getElementById('page-announcer');
     var heading = app.querySelector('h1,h2,.page-title');
